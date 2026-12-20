@@ -1,13 +1,17 @@
 name: Publish Extension
 
+# Publishing uses Visual Studio Marketplace Trusted Publishing (GitHub OIDC),
+# so no personal access token is stored. The Marketplace policy for the
+# "thefunktion" publisher must name this repository, this workflow file
+# (publish.yml) and the "production" environment.
+#
+# This runs as its own top-level workflow (not workflow_call) so the OIDC
+# token always names publish.yml, whether a release triggers it or it is
+# run by hand.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-    inputs:
-      tag_name:
-        description: 'Tag name to publish (e.g., armada-vscode-v0.2.0)'
-        required: true
-        type: string
-  workflow_call:
     inputs:
       tag_name:
         description: 'Tag name to publish (e.g., armada-vscode-v0.2.0)'
@@ -21,6 +25,8 @@ jobs:
     environment: production
     permissions:
       contents: read
+      # Lets the job request a GitHub OIDC token for Marketplace Trusted Publishing
+      id-token: write
 
     steps:
       - name: Checkout code
@@ -31,7 +37,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: "20.x"
+          # @vscode/vsce 4.x (needed for --oidc) requires Node.js 22+
+          node-version: "22.x"
           cache: "npm"
 
       - name: Install dependencies
@@ -56,12 +63,10 @@ jobs:
         continue-on-error: true
 
       - name: Install vsce
-        run: npm install -g @vscode/vsce
+        run: npm install -g @vscode/vsce@^4
 
       - name: Package extension
         run: npm run package
 
       - name: Publish to Visual Studio Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: vsce publish -p "$VSCE_PAT"
+        run: vsce publish --oidc
