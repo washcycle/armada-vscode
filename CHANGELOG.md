@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/washcycle/armada-vscode/compare/armada-vscode-v1.1.0...armada-vscode-v1.1.1) (2026-12-20)
+
+
+### Miscellaneous
+
+* **deps-dev:** bump glob from 13.0.6 to 15.0.0 in the npm_and_yarn group across 1 directory ([#102](https://github.com/washcycle/armada-vscode/issues/102)) ([1b8bfe5](https://github.com/washcycle/armada-vscode/commit/1b8bfe59a433a3df710c2253b5c95416a42d7a4e))
+
 ## [1.1.0](https://github.com/washcycle/armada-vscode/compare/armada-vscode-v1.0.0...armada-vscode-v1.1.0) (2026-11-13)
 
 
