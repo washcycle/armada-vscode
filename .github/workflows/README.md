@@ -52,7 +52,7 @@ chore: maintenance (no version bump)
 - Installs dependencies
 - Runs linter and tests
 - Packages the extension
-- Publishes to VS Code Marketplace using `VSCE_PAT` secret
+- Publishes to VS Code Marketplace with Trusted Publishing (GitHub OIDC), so no token secret is stored
 
 ## Setup Requirements
 
@@ -60,21 +60,19 @@ chore: maintenance (no version bump)
 
 To enable automatic publishing to the VS Code Marketplace, you need to:
 
-1. **Create a Personal Access Token (PAT)**:
-   - Go to [Azure DevOps](https://dev.azure.com/)
-   - Navigate to User Settings → Personal Access Tokens
-   - Create a new token with the following:
-     - Name: `VSCode Marketplace Publishing`
-     - Organization: All accessible organizations
-     - Scopes: `Marketplace` → `Manage`
-   - Copy the token (you won't be able to see it again)
+1. **Create a Trusted Publishing policy in the Marketplace**:
+   - Sign in to the [publisher management page](https://marketplace.visualstudio.com/manage) and open the `thefunktion` publisher
+   - Select **Trusted Publishing** and add a policy with:
+     - Repository owner: `washcycle`
+     - Repository: `armada-vscode`
+     - Workflow filename: `publish.yml`
+     - Environment: `production`
+   - The publish job already has `id-token: write` and runs `vsce publish --oidc` (needs `@vscode/vsce` 4+ on Node.js 22+)
+   - No `VSCE_PAT` secret is needed. Azure DevOps global PATs stop working on January 27, 2027.
 
-2. **Add the token to GitHub Secrets**:
-   - Go to your GitHub repository → Settings → Secrets and variables → Actions
-   - Click "New repository secret"
-   - Name: `VSCE_PAT`
-   - Value: Paste your Personal Access Token
-   - Click "Add secret"
+2. **Remove the old token** once a publish succeeds:
+   - Delete the `VSCE_PAT` repository secret
+   - Revoke the old PAT in Azure DevOps (User settings → Personal access tokens)
 
 3. **Configure the production environment** (recommended):
    - Go to your GitHub repository → Settings → Environments
@@ -131,8 +129,8 @@ If you need to create a release manually:
 
 ### Publish Workflow Fails
 
-- Verify `VSCE_PAT` secret is set correctly
-- Ensure the token has `Marketplace` → `Manage` permissions
+- Check that the Marketplace Trusted Publishing policy names `washcycle/armada-vscode`, `publish.yml` and the `production` environment exactly
+- Make sure the publish job still has `id-token: write` and runs on Node.js 22+
 - Check that `publisher` in `package.json` matches your marketplace publisher ID
 - Review workflow logs for specific errors
 
